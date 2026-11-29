@@ -1,0 +1,146 @@
+class Solution {
+public:
+
+    int dp[1001][1501];
+
+    // PROBLEM:
+    // We are given items[i] = [factor, price] and a budget.
+    //
+    // If we purchase at least one copy of item i, we receive
+    // one free copy of every other item j whose factor is
+    // divisible by the factor of item i.
+    //
+    // We need to maximise the total number of purchased and
+    // free item copies without exceeding the budget.
+    //
+    // APPROACH:
+    // Instead of deciding how many copies of every item to buy,
+    // we only decide whether to purchase an item type at least once.
+    //
+    // Once we have considered all item types, we can spend the
+    // remaining budget on the cheapest item.
+    //
+    // This avoids trying multiple quantities using an inner loop.
+    //
+    // RECURSION:
+    // For every item, we have two choices:
+    //
+    // 1. NOT PICK:
+    //    Do not purchase this item.
+    //    Move to the previous item without reducing the budget.
+    //
+    // 2. PICK:
+    //    Purchase exactly one copy of this item.
+    //    Reduce the budget by its price.
+    //    Add one purchased copy and all its free copies.
+    //    Move to the previous item.
+    //
+    // BASE CASE:
+    // When n becomes 0, all item types have been considered.
+    // Spend the remaining budget on the cheapest item.
+    //
+    // DP STATE:
+    // dp[n][maxi] represents the maximum number of item copies
+    // obtainable by considering the first n items with a
+    // remaining budget of maxi.
+
+    int f(vector<vector<int>>& arr, int n, int maxi,
+          vector<int>& freq, int &cheapest) {
+
+        // All item types have been considered.
+        // Purchase as many additional cheapest items as possible.
+        if (n == 0) {
+            return maxi / cheapest;
+        }
+
+        // If this state has already been calculated,
+        // return its previously stored answer.
+        if (dp[n][maxi] != -1) {
+            return dp[n][maxi];
+        }
+
+        int factor = arr[n - 1][0];
+        int price = arr[n - 1][1];
+
+        int not_pick = 0;
+        int pick = 0;
+
+        // NOT PICK:
+        // Do not purchase the current item.
+        // Move to the previous item with the same budget.
+        not_pick = f(arr, n - 1, maxi, freq, cheapest);
+
+        int free = 0;
+
+        // PICK:
+        // We can purchase the current item only if
+        // its price does not exceed the remaining budget.
+        if (price <= maxi) {
+
+            int now = 1;  // Purchase one copy of current item.
+
+            // Number of free copies received by purchasing
+            // at least one copy of the current item.
+            free = freq[n - 1];
+
+            // Reduce the budget by the current item's price.
+            // Add:
+            // 1. One purchased copy.
+            // 2. All free copies received from this item.
+            //
+            // Move to the previous item because we only need
+            // to decide whether each item type is purchased
+            // at least once.
+            pick = f(arr, n - 1, maxi - price, freq, cheapest)
+                   + now + free;
+        }
+
+        // Store and return the maximum of PICK and NOT PICK.
+        return dp[n][maxi] = max(pick, not_pick);
+    }
+
+    int maximumSaleItems(vector<vector<int>>& arr, int maxi) {
+
+        int n = arr.size();
+
+        // Initialise the DP array with -1.
+        // -1 means that the state has not been calculated yet.
+        memset(dp, -1, sizeof(dp));
+
+        int cheapest = 1e9;
+
+        // freq[i] stores the number of free item copies
+        // received if we purchase at least one copy of item i.
+        vector<int> freq(n, 0);
+
+        for (int i = 0; i < n; i++) {
+
+            int x = arr[i][0];
+            int price = arr[i][1];
+
+            // Find the minimum price among all items.
+            cheapest = min(cheapest, price);
+
+            // Check which other items can be received for free
+            // when we purchase item i.
+            for (int j = 0; j < n; j++) {
+
+                // An item cannot give itself for free.
+                if (i == j) {
+                    continue;
+                }
+
+                int y = arr[j][0];
+
+                // Check whether factor of item i divides
+                // the factor of item j.
+                if (y % x == 0) {
+                    freq[i]++;
+                }
+            }
+        }
+
+        // Start recursion with all n items and the full budget.
+        return f(arr, n, maxi, freq, cheapest);
+    }
+};
