@@ -1,0 +1,34 @@
+class Solution {
+public:
+    string resultingString(string str) {
+        int n = str.size();
+
+        stack<int> s1;
+        string temp;
+
+        for (int i = 0; i < n; i++) {
+            char ch = str[i];
+            int x = ch - 'a';
+
+            if (s1.empty()) {
+                s1.push(ch - 'a');
+            }
+            else if (abs(s1.top() - x) == 1 ||
+                     abs(s1.top() - x) == 25) {
+                s1.pop();
+            }
+            else {
+                s1.push(x);
+            }
+        }
+
+        while (!s1.empty()) {
+            temp.push_back(s1.top() + 'a');
+            s1.pop();
+        }
+
+        reverse(temp.begin(), temp.end());
+
+        return temp;
+    }
+};
