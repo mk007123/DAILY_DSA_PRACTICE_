@@ -1,0 +1,53 @@
+class Solution {
+public:
+    int temp[128][128];
+
+    bool f(string s, string str) {
+        int n1 = s.size();
+        int n2 = str.size();
+
+        for (int i = 0; i < n1; i++) {
+            char c1 = s[i];
+            char c2 = str[i];  //
+
+            if (c1 != c2 && !temp[c2][c1]) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    bool matchReplacement(string s, string str, vector<vector<char>>& arr) {
+        memset(temp, 0, sizeof(temp));
+
+        int n = arr.size();
+        int k = str.size();
+
+        for (int i = 0; i < n; i++) {
+            char oldchar = arr[i][0];
+            char newchar = arr[i][1];
+
+            temp[oldchar][newchar] = 1;
+        }
+
+        int i = 0;
+        int j = 0;
+
+        while (j < s.size()) {
+            if (j - i + 1 == k) {
+                bool flag = f(s.substr(i, k), str);
+
+                if (flag) {
+                    return true;
+                }
+
+                i++;
+            }
+
+            j++;
+        }
+
+        return false;
+    }
+};
