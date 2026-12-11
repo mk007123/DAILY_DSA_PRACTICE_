@@ -1,0 +1,215 @@
+/*
+PROBLEM: ARRAY CHANGE
+=====================
+
+APPROACH: HASHMAP (VALUE -> INDEX MAPPING)
+
+PROBLEM UNDERSTANDING:
+We are given an array 'arr' containing distinct integers and a 2D
+array 'op', where each operation contains two values:
+
+    op[i][0] = oldval
+    op[i][1] = newval
+
+For every operation, we have to replace oldval with newval in
+the original array.
+
+We have to perform all operations in the given order and return
+the final modified array.
+
+WHY HASHMAP?
+For every operation, we need to find the index of oldval.
+
+If we use a normal loop to search for oldval, each operation
+will take O(n) time.
+
+Instead, we use a HashMap to store:
+
+    Key   = Array element
+    Value = Index of that element
+
+This allows us to find the index of an element in O(1) average time.
+
+INITIAL HASHMAP CREATION:
+We traverse the original array and store every element along
+with its index in the HashMap.
+
+For example:
+
+    arr = [1, 2, 4, 6]
+
+HashMap:
+
+    1 -> 0
+    2 -> 1
+    4 -> 2
+    6 -> 3
+
+Here, the key represents the array element and the value
+represents its index.
+
+PROCESSING OPERATIONS:
+We traverse the operations array one by one.
+
+For every operation, we extract:
+
+    oldval = op[i][0]
+    newval = op[i][1]
+
+STEP 1: FIND THE INDEX
+
+    int oldindex = m1.get(oldval);
+
+We use get() to retrieve the index of oldval from the HashMap.
+
+For example, if oldval = 4, then m1.get(4) returns 2.
+
+STEP 2: INSERT THE NEW MAPPING
+
+    m1.put(newval, oldindex);
+
+We store newval as the key and oldindex as its value.
+
+This means that newval is now present at the same index
+where oldval was previously present.
+
+STEP 3: UPDATE THE ORIGINAL ARRAY
+
+    arr[oldindex] = newval;
+
+We replace oldval with newval at its original position.
+
+IMPORTANT OBSERVATION:
+The given problem guarantees that:
+1. oldval is always present in the array.
+2. newval is not already present in the array.
+
+Therefore, when we insert newval into the HashMap, it does not
+overwrite an existing valid mapping.
+
+Also, the old mapping is no longer needed for future operations.
+
+DRY RUN:
+Consider:
+
+    arr = [1, 2, 4, 6]
+
+    op = [[1, 3], [4, 7], [2, 1]]
+
+INITIAL HASHMAP:
+
+    1 -> 0
+    2 -> 1
+    4 -> 2
+    6 -> 3
+
+OPERATION 1: [1, 3]
+
+    oldval = 1
+    newval = 3
+
+    oldindex = m1.get(1) = 0
+
+    m1.put(3, 0);
+
+    arr[0] = 3;
+
+    Updated array:
+    [3, 2, 4, 6]
+
+OPERATION 2: [4, 7]
+
+    oldval = 4
+    newval = 7
+
+    oldindex = m1.get(4) = 2
+
+    m1.put(7, 2);
+
+    arr[2] = 7;
+
+    Updated array:
+    [3, 2, 7, 6]
+
+OPERATION 3: [2, 1]
+
+    oldval = 2
+    newval = 1
+
+    oldindex = m1.get(2) = 1
+
+    m1.put(1, 1);
+
+    arr[1] = 1;
+
+    Updated array:
+    [3, 1, 7, 6]
+
+FINAL ANSWER:
+
+    [3, 1, 7, 6]
+
+WHY DOES THIS APPROACH WORK?
+The HashMap stores the current index of every array element.
+
+Whenever an element is replaced, we insert its new value with
+the same index.
+
+Therefore, for the next operation, we can directly find the
+current index of the required element using the HashMap.
+
+This avoids repeatedly traversing the original array.
+
+COMPLEXITY:
+Let n = size of arr and m = number of operations.
+
+Time Complexity: O(n + m) average case.
+
+- Creating the HashMap takes O(n).
+- Each operation takes O(1) average time.
+- Processing m operations takes O(m).
+
+Auxiliary Space Complexity: O(n), because the HashMap stores
+the index of every element in the array.
+*/
+
+
+// ORIGINAL CODE WITH SHORT COMMENTS
+
+import java.util.HashMap;
+
+class Solution {
+    public int[] arrayChange(int[] arr, int[][] op) {
+
+        int n = arr.length;
+        int m = op.length;
+
+        // Store each element as the key and its index as the value.
+        HashMap<Integer, Integer> m1 = new HashMap<>();
+
+        // Create the initial value-to-index mapping.
+        for (int i = 0; i < n; i++) {
+            int ele = arr[i];
+            int index = i;
+
+            m1.put(ele, index);
+        }
+
+        // Process all replacement operations one by one.
+        for (int i = 0; i < m; i++) {
+            int oldval = op[i][0];
+            int newval = op[i][1];
+
+            // Find the current index of oldval.
+            int oldindex = m1.get(oldval);
+
+            // Map newval to the same index as oldval.
+            m1.put(newval, oldindex);
+
+            // Replace oldval with newval in the original array.
+            arr[oldindex]=newval;
+        }
+
+        return arr;
+    }
+}
